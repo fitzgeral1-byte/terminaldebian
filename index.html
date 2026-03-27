@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Debian Linux — Simulador Educativo</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <!-- Fuente monospace auténtica para terminal -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     WRAPPER PRINCIPAL
+     Contiene la barra de título (chrome del SO) + terminal
+══════════════════════════════════════════════════════════ -->
+<div class="desktop">
+
+  <!-- Barra superior decorativa tipo escritorio Linux -->
+  <div class="desktop-bar">
+    <span class="desktop-logo">🐧 Debian GNU/Linux 12 (Bookworm)</span>
+    <div class="desktop-bar-right">
+      <span id="clock" class="clock"></span>
+      <span class="net-indicator" id="net-indicator" title="Estado de red">📶 Red: ON</span>
+      <button class="btn-reset" onclick="resetSystem()" title="Reiniciar sistema">⟳ Reset</button>
+    </div>
+  </div>
+
+  <!-- Ventana de la terminal -->
+  <div class="window" id="main-window">
+
+    <!-- Barra de título de la ventana (decorativa) -->
+    <div class="window-titlebar">
+      <div class="window-controls">
+        <span class="wc wc-close"></span>
+        <span class="wc wc-min"></span>
+        <span class="wc wc-max"></span>
+      </div>
+      <span class="window-title" id="window-title">Terminal — alumno@debian</span>
+      <div class="window-actions">
+        <!-- Toggle panel educativo -->
+        <button class="btn-edu-toggle" id="btn-edu-toggle" onclick="toggleEduPanel()" title="Panel educativo">
+          🎓 Ejercicios
+        </button>
+      </div>
+    </div>
+
+    <!-- Layout principal: terminal + panel educativo -->
+    <div class="window-body">
+
+      <!-- ══════════════════════════════
+           TERMINAL PRINCIPAL
+      ══════════════════════════════ -->
+      <div class="terminal-pane" id="terminal-pane">
+
+        <!-- Zona de salida (output) — desplazable -->
+        <div class="terminal-output" id="terminal-output">
+          <!-- El contenido se inyecta dinámicamente por JS -->
+        </div>
+
+        <!-- Fila de entrada del usuario -->
+        <div class="terminal-input-row" id="input-row">
+          <span class="prompt" id="prompt-label">login: </span>
+          <input
+            type="text"
+            id="terminal-input"
+            class="terminal-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            autofocus
+          />
+          <span class="cursor-block" id="cursor-block"></span>
+        </div>
+
+      </div>
+
+      <!-- ══════════════════════════════
+           PANEL EDUCATIVO (lateral)
+      ══════════════════════════════ -->
+      <aside class="edu-panel" id="edu-panel">
+
+        <div class="edu-header">
+          <h2 class="edu-title">🎓 Modo Educativo</h2>
+          <button class="btn-close-panel" onclick="toggleEduPanel()">✕</button>
+        </div>
+
+        <!-- Tabs: Ejercicios / Referencia / Progreso -->
+        <div class="edu-tabs">
+          <button class="edu-tab active" onclick="switchEduTab('exercises', this)">Ejercicios</button>
+          <button class="edu-tab" onclick="switchEduTab('reference', this)">Referencia</button>
+          <button class="edu-tab" onclick="switchEduTab('progress', this)">Progreso</button>
+        </div>
+
+        <!-- TAB: Ejercicios -->
+        <div class="edu-content active" id="tab-exercises">
+          <div class="level-selector">
+            <button class="lvl-btn active" onclick="setEduLevel('basic', this)">Básico</button>
+            <button class="lvl-btn" onclick="setEduLevel('intermediate', this)">Intermedio</button>
+            <button class="lvl-btn" onclick="setEduLevel('advanced', this)">Avanzado</button>
+          </div>
+          <div id="exercise-list" class="exercise-list">
+            <!-- Generado por JS -->
+          </div>
+        </div>
+
+        <!-- TAB: Referencia rápida de comandos -->
+        <div class="edu-content" id="tab-reference">
+          <div class="ref-section">
+            <h3 class="ref-title">📂 Archivos</h3>
+            <div class="ref-table">
+              <div class="ref-row"><code>ls -la</code><span>Listar archivos detallado</span></div>
+              <div class="ref-row"><code>pwd</code><span>Directorio actual</span></div>
+              <div class="ref-row"><code>cd /ruta</code><span>Cambiar directorio</span></div>
+              <div class="ref-row"><code>mkdir nombre</code><span>Crear directorio</span></div>
+              <div class="ref-row"><code>touch archivo</code><span>Crear archivo vacío</span></div>
+              <div class="ref-row"><code>rm archivo</code><span>Eliminar archivo</span></div>
+              <div class="ref-row"><code>cp orig dest</code><span>Copiar</span></div>
+              <div class="ref-row"><code>mv orig dest</code><span>Mover/renombrar</span></div>
+              <div class="ref-row"><code>find / -name x</code><span>Buscar archivo</span></div>
+            </div>
+            <h3 class="ref-title">📄 Contenido</h3>
+            <div class="ref-table">
+              <div class="ref-row"><code>cat archivo</code><span>Ver contenido</span></div>
+              <div class="ref-row"><code>head -n 5</code><span>Primeras 5 líneas</span></div>
+              <div class="ref-row"><code>tail -n 5</code><span>Últimas 5 líneas</span></div>
+              <div class="ref-row"><code>echo "texto"</code><span>Imprimir texto</span></div>
+              <div class="ref-row"><code>echo "x" > f</code><span>Escribir en archivo</span></div>
+              <div class="ref-row"><code>echo "x" >> f</code><span>Agregar al archivo</span></div>
+              <div class="ref-row"><code>grep patrón f</code><span>Buscar en archivo</span></div>
+              <div class="ref-row"><code>wc -l archivo</code><span>Contar líneas</span></div>
+            </div>
+            <h3 class="ref-title">🔐 Permisos</h3>
+            <div class="ref-table">
+              <div class="ref-row"><code>chmod 755 f</code><span>Cambiar permisos</span></div>
+              <div class="ref-row"><code>chown user f</code><span>Cambiar dueño</span></div>
+              <div class="ref-row"><code>su root</code><span>Cambiar a root</span></div>
+              <div class="ref-row"><code>sudo cmd</code><span>Ejecutar como root</span></div>
+            </div>
+            <h3 class="ref-title">📦 Paquetes</h3>
+            <div class="ref-table">
+              <div class="ref-row"><code>apt update</code><span>Actualizar lista</span></div>
+              <div class="ref-row"><code>apt install x</code><span>Instalar paquete</span></div>
+              <div class="ref-row"><code>apt remove x</code><span>Desinstalar paquete</span></div>
+            </div>
+            <h3 class="ref-title">🗜️ Compresión</h3>
+            <div class="ref-table">
+              <div class="ref-row"><code>tar -czf x.tgz d</code><span>Comprimir</span></div>
+              <div class="ref-row"><code>tar -xzf x.tgz</code><span>Descomprimir tar</span></div>
+              <div class="ref-row"><code>zip x.zip arch</code><span>Comprimir zip</span></div>
+              <div class="ref-row"><code>unzip x.zip</code><span>Descomprimir zip</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Progreso del alumno -->
+        <div class="edu-content" id="tab-progress">
+          <div class="progress-summary">
+            <div class="prog-stat">
+              <span class="prog-icon">✅</span>
+              <span class="prog-label">Completados</span>
+              <span class="prog-val" id="prog-done">0</span>
+            </div>
+            <div class="prog-stat">
+              <span class="prog-icon">⏳</span>
+              <span class="prog-label">Pendientes</span>
+              <span class="prog-val" id="prog-pending">0</span>
+            </div>
+            <div class="prog-stat">
+              <span class="prog-icon">⭐</span>
+              <span class="prog-label">Puntos</span>
+              <span class="prog-val" id="prog-points">0</span>
+            </div>
+          </div>
+          <div id="progress-log" class="progress-log">
+            <p class="prog-empty">Completá ejercicios para ver tu progreso aquí.</p>
+          </div>
+        </div>
+
+      </aside>
+
+    </div><!-- /window-body -->
+  </div><!-- /window -->
+</div><!-- /desktop -->
+
+<!-- Scripts en orden: filesystem → auth → commands → app -->
+<script src="filesystem.js"></script>
+<script src="auth.js"></script>
+<script src="commands.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
